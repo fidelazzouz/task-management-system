@@ -7,20 +7,31 @@ class Task:
     ALLOWED_STATUSES = ("todo", "in_progress", "done")
     ALLOWED_PRIORITIES = ("low", "medium", "high")
 
-    def __init__(self, title, description, priority):
-        if not title.strip():
+    def __init__(self, title, description, priority, task_id=None):
+
+        if not isinstance(title, str) or not title.strip():
             raise ValueError("Task title cannot be empty")
 
-        if priority not in self.ALLOWED_PRIORITIES:
+        if not isinstance(description, str):
+            raise ValueError("Task description must be a string")
+
+        if not isinstance(priority, str) or priority not in self.ALLOWED_PRIORITIES:
             raise ValueError("Invalid task priority")
 
+        if task_id is not None and (
+            not isinstance(task_id, int) or isinstance(task_id, bool) or task_id <= 0
+        ):
+            raise ValueError("Task ID must be a positive integer or None")
+
+        self.id = task_id
         self.title = title
         self.description = description
         self.priority = priority
         self.status = "todo"
 
     def update_status(self, new_status):
-        if new_status not in self.ALLOWED_STATUSES:
+
+        if not isinstance(new_status, str) or new_status not in self.ALLOWED_STATUSES:
             raise InvalidTaskStatusError(
                 f"Invalid status: '{new_status}'. "
                 f"Allowed statuses are: {self.ALLOWED_STATUSES}"

@@ -21,13 +21,17 @@ def user():
 
 
 def test_register_user(service, repository, user):
-    service.register(user)
+    result = service.register(user)
+
+    assert result is True
     repository.save.assert_called_once_with(user)
 
 
-def test_register_none_user(service):
+def test_register_none_user(service, repository):
     with pytest.raises(ValueError, match="User cannot be None"):
         service.register(None)
+
+    repository.save.assert_not_called()
 
 
 def test_registration_service_without_repository():

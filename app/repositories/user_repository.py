@@ -22,10 +22,12 @@ class InMemoryUserRepository(UserRepository):
 
         if user in self.users:
             logger.warning("User already exists: %s", user.username)
-            return
+            return False
 
         self.users.append(user)
+
         logger.info("User %s saved in memory", user.username)
+        return True
 
 
 class SQLUserRepository(UserRepository):
@@ -35,6 +37,7 @@ class SQLUserRepository(UserRepository):
             raise ValueError("User cannot be None")
 
         logger.info("Saving user %s to SQL database", user.username)
+        return True
 
 
 class MongoUserRepository(UserRepository):
@@ -44,3 +47,4 @@ class MongoUserRepository(UserRepository):
             raise ValueError("User cannot be None")
 
         logger.info("Saving user %s to MongoDB", user.username)
+        return True

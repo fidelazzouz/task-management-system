@@ -17,7 +17,9 @@ def user():
 
 def test_send_welcome_email(service, user, caplog):
     with caplog.at_level(logging.INFO):
-        service.send_welcome_email(user)
+        result = service.send_welcome_email(user)
+
+    assert result is True
     assert "Welcome email notification prepared for: fidel@example.com" in caplog.text
 
 

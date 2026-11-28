@@ -4,6 +4,12 @@ class ProfileReportGenerator:
         if user is None:
             raise ValueError("User cannot be None")
 
+        if not hasattr(user, "username") or not hasattr(user, "email"):
+            raise ValueError("Invalid user object")
+
+        if not hasattr(user, "projects"):
+            raise ValueError("User must have a projects attribute")
+
         report = (
             "User Profile Report\n"
             "-------------------\n"
@@ -13,3 +19,5 @@ class ProfileReportGenerator:
         )
 
         return report
+
+

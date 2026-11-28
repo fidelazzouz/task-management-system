@@ -16,4 +16,7 @@ class RegistrationService:
             raise ValueError("User cannot be None")
 
         self.repository.save(user)
+
         logger.info("User registered successfully: %s", user.username)
+
+        return True

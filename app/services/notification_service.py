@@ -10,3 +10,5 @@ class NotificationService:
             raise ValueError("User cannot be None")
 
         logger.info("Welcome email notification prepared for: %s", user.email)
+
+        return True

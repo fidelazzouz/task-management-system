@@ -20,14 +20,19 @@ def user():
 
 
 def test_save_user(repository, user):
-    repository.save(user)
+    result = repository.save(user)
+
+    assert result is True
     assert user in repository.users
     assert len(repository.users) == 1
 
 
 def test_save_duplicate_user(repository, user):
     repository.save(user)
-    repository.save(user)
+
+    result = repository.save(user)
+
+    assert result is False
     assert len(repository.users) == 1
 
 
@@ -38,13 +43,19 @@ def test_save_none_user(repository):
 
 def test_sql_repository_save(user, caplog):
     repository = SQLUserRepository()
+
     with caplog.at_level(logging.INFO):
-        repository.save(user)
+        result = repository.save(user)
+
+    assert result is True
     assert "Saving user fidel to SQL database" in caplog.text
 
 
 def test_mongo_repository_save(user, caplog):
     repository = MongoUserRepository()
+
     with caplog.at_level(logging.INFO):
-        repository.save(user)
+        result = repository.save(user)
+
+    assert result is True
     assert "Saving user fidel to MongoDB" in caplog.text

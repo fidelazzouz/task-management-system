@@ -1,7 +1,9 @@
+
 # Task Management System
 
 A Python project built to practice Software Engineering,
-Object-Oriented Programming, SOLID Principles, and Software Testing.
+Object-Oriented Programming, SOLID Principles, Design Patterns,
+Database Integration, and Software Testing.
 
 ## Features
 
@@ -9,16 +11,20 @@ Object-Oriented Programming, SOLID Principles, and Software Testing.
 - Manage projects and their tasks
 - Manage users
 - Update task status
-- User registration
-- Repository abstraction
+- Persistent task storage using SQLite
+- Repository Pattern and repository abstraction
+- Dependency Injection
 - Logging and exception handling
-- Unit testing with Pytest
+- Unit and integration testing with Pytest
 
 ## Project Structure
 
 ```text
 task-management-system/
 ├── app/
+│   ├── database/
+│   │   ├── __init__.py
+│   │   └── connection.py
 │   ├── models/
 │   ├── repositories/
 │   └── services/
@@ -31,10 +37,14 @@ task-management-system/
 ## Technologies
 
 - Python 3
+- SQLite
 - Git
 - Pytest
+- pytest-cov
 - Object-Oriented Programming
 - SOLID Principles
+- Repository Pattern
+- Dependency Injection
 
 ## Setup
 
@@ -57,10 +67,10 @@ Activate it:
 source venv/bin/activate
 ```
 
-Install Pytest:
+Install the project dependencies:
 
 ```bash
-python3 -m pip install pytest
+python3 -m pip install pytest pytest-cov
 ```
 
 ## Run the Application
@@ -69,15 +79,41 @@ python3 -m pip install pytest
 python3 main.py
 ```
 
+The application creates the SQLite database automatically
+when it starts.
+
 ## Run Tests
+
+Run all tests:
 
 ```bash
 python3 -m pytest -v
 ```
 
+Run tests with coverage:
+
+```bash
+python3 -m pytest --cov=app --cov-report=term-missing
+```
+
+## Database
+
+Tasks are stored in a local SQLite database named
+`task_management.db`.
+
+The database file is generated automatically and is not
+included in version control.
+
 ## Logging
 
 Application logs are stored in `app.log`.
+
+## Current Limitations
+
+- User SQL and MongoDB repositories are placeholders and do
+  not currently implement real database persistence.
+- Welcome email notifications are logged but not actually sent.
+- Project storage is currently in memory.
 
 ## Project Status
 
