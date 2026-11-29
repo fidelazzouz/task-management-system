@@ -1,8 +1,13 @@
 from .user_repository import (
     UserRepository,
     InMemoryUserRepository,
-    SQLUserRepository,
-    MongoUserRepository,
+    SQLiteUserRepository,
+)
+
+from .project_repository import (
+    ProjectRepository,
+    InMemoryProjectRepository,
+    SQLiteProjectRepository,
 )
 
 from .task_repository import (
@@ -14,8 +19,10 @@ from .task_repository import (
 __all__ = [
     "UserRepository",
     "InMemoryUserRepository",
-    "SQLUserRepository",
-    "MongoUserRepository",
+    "SQLiteUserRepository",
+    "ProjectRepository",
+    "InMemoryProjectRepository",
+    "SQLiteProjectRepository",
     "TaskRepository",
     "InMemoryTaskRepository",
     "SQLiteTaskRepository",

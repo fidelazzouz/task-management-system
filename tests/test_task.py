@@ -56,9 +56,18 @@ def test_invalid_title_type(title):
         Task(title, "Description", "high")
 
 
-@pytest.mark.parametrize("description", [None, 123, True])
+def test_task_description_can_be_none():
+    task = Task("Test", None, "high")
+
+    assert task.description is None
+
+
+@pytest.mark.parametrize("description", [123, True])
 def test_invalid_description(description):
-    with pytest.raises(ValueError, match="Task description must be a string"):
+    with pytest.raises(
+        ValueError,
+        match="Task description must be a string or None",
+    ):
         Task("Test", description, "high")
 
 
@@ -74,7 +83,10 @@ def test_invalid_priorities(priority):
 
 @pytest.mark.parametrize("task_id", [0, -1, True, "5", 1.5])
 def test_invalid_task_id(task_id):
-    with pytest.raises(ValueError, match="Task ID must be a positive integer or None"):
+    with pytest.raises(
+        ValueError,
+        match="Task ID must be a positive integer or None",
+    ):
         Task("Test", "Description", "high", task_id=task_id)
 
 

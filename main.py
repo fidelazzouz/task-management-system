@@ -1,4 +1,5 @@
 import logging
+import sqlite3
 
 from app.models import Task, User, Project
 
@@ -11,11 +12,12 @@ from app.services import (
 )
 
 from app.repositories import (
-    InMemoryUserRepository,
+    SQLiteUserRepository,
+    SQLiteProjectRepository,
     SQLiteTaskRepository,
 )
 
-from app.database import create_tasks_table
+from app.database import initialize_database
 
 logging.basicConfig(
     level=logging.INFO,
@@ -26,65 +28,88 @@ logging.basicConfig(
 
 def main():
 
-    # Initialize database
-    create_tasks_table()
+    # Initialize database and apply pending migrations.
+    initialize_database()
 
-    # Create task repository
+    # Create SQLite repositories.
+    user_repository = SQLiteUserRepository()
+    project_repository = SQLiteProjectRepository()
     task_repository = SQLiteTaskRepository()
 
-    # Create user
+    # Register user.
     user = User("fidel", "fidel@example.com")
 
-    # Create project
-    project = Project("Task Management", "My first software engineering project")
+    registration_service = RegistrationService(user_repository)
 
-    user.add_project(project)
+    try:
+        registered = registration_service.register(user)
+    except sqlite3.IntegrityError:
+        logging.warning("Demo user already exists in the database.")
+        print("Demo user already exists. No new data was created.")
+        return
 
-    # Create tasks
-    task1 = Task("Learn Python", "Study modules and packages", "high")
+    if not registered:
+        logging.error("User registration failed.")
+        return
 
-    task2 = Task("Learn SOLID", "Practice SOLID principles", "medium")
+    # Create project associated with the registered user.
+    project = Project(
+        "Task Management",
+        "My first software engineering project",
+        user_id=user.id,
+    )
 
-    # Task Service
+    project_service = ProjectService(project_repository)
+
+    if not project_service.create_project(project):
+        logging.error("Project creation failed.")
+        return
+
+    # Create tasks associated with the project.
+    task1 = Task(
+        "Learn Python",
+        "Study modules and packages",
+        "high",
+    )
+
+    task2 = Task(
+        "Learn SOLID",
+        "Practice SOLID principles",
+        "medium",
+    )
+
     task_service = TaskService(task_repository)
 
-    task_service.create_task(task1)
-    task_service.create_task(task2)
+    if not task_service.create_task(task1, project.id):
+        logging.error("Failed to create task: %s", task1.title)
+        return
 
-    # Project Service
-    project_service = ProjectService()
+    if not task_service.create_task(task2, project.id):
+        logging.error("Failed to create task: %s", task2.title)
+        return
 
-    project_service.create_project(project)
+    # Update task status.
+    if not task_service.update_task_status(task1, "in_progress"):
+        logging.error("Failed to update task: %s", task1.title)
+        return
 
-    project_service.add_task_to_project(project, task1)
-    project_service.add_task_to_project(project, task2)
-
-    # Update task
-    task_service.update_task_status(task1, "in_progress")
-
-    # User Registration
-    user_repository = InMemoryUserRepository()
-
-    registration_service = RegistrationService(user_repository)
-    registration_service.register(user)
-
-    # Notification
+    # Send welcome notification.
     notification_service = NotificationService()
     notification_service.send_welcome_email(user)
 
-    # Profile Report
-    report_generator = ProfileReportGenerator()
+    # Generate user profile report.
+    report_generator = ProfileReportGenerator(project_repository)
     report = report_generator.generate_profile_report(user)
 
     print("\n" + report)
 
-    # Display tasks
+    # Display tasks belonging to this project.
     print("\nProject Tasks:")
 
-    for task in project.get_tasks():
+    for task in task_service.get_all_tasks(project.id):
         print(task)
 
-    # Display all persisted tasks
+    # Display all persisted tasks.
     print("\nAll Tasks in SQLite:")
 
     for task in task_service.get_all_tasks():

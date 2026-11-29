@@ -16,9 +16,9 @@ __pycache__/
 .coverage.*
 htmlcov/
 
-# Database files
-*.db
-*.sqlite3
+# Database files and backups
+*.db*
+*.sqlite*
 
 # Logs
 *.log

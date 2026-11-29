@@ -1,30 +1,37 @@
-
 # Task Management System
 
-A Python project built to practice Software Engineering,
-Object-Oriented Programming, SOLID Principles, Design Patterns,
-Database Integration, and Software Testing.
+A Python-based Task Management System developed to practice Software Engineering, Object-Oriented Programming, SOLID Principles, Design Patterns, Database Engineering, and Software Testing.
 
 ## Features
 
-- Create and manage tasks
-- Manage projects and their tasks
-- Manage users
-- Update task status
-- Persistent task storage using SQLite
+- Create and manage users
+- Create and manage projects
+- Create, update, retrieve, and delete tasks
+- Associate projects with users
+- Associate tasks with projects
+- Validate task priorities and statuses
+- Persistent SQLite database storage
+- Database schema initialization and versioning
+- Database migration support
+- Foreign key constraints and referential integrity
 - Repository Pattern and repository abstraction
-- Dependency Injection
+- In-memory and SQLite repository implementations
+- Service Layer and Dependency Injection
 - Logging and exception handling
 - Unit and integration testing with Pytest
 
 ## Project Structure
 
 ```text
-task-management-system/
+task-managment-system/
 ├── app/
 │   ├── database/
+│   │   ├── migrations/
+│   │   │   └── v001_initial_relational_schema.py
 │   │   ├── __init__.py
-│   │   └── connection.py
+│   │   ├── connection.py
+│   │   ├── initialization.py
+│   │   └── schema.py
 │   ├── models/
 │   ├── repositories/
 │   └── services/
@@ -38,13 +45,15 @@ task-management-system/
 
 - Python 3
 - SQLite
-- Git
+- SQL
+- Git and GitHub
 - Pytest
 - pytest-cov
 - Object-Oriented Programming
 - SOLID Principles
 - Repository Pattern
 - Dependency Injection
+- Database Transactions and Migrations
 
 ## Setup
 
@@ -67,11 +76,13 @@ Activate it:
 source venv/bin/activate
 ```
 
-Install the project dependencies:
+Install the development dependencies:
 
 ```bash
 python3 -m pip install pytest pytest-cov
 ```
+
+SQLite is included in Python's standard library, so no separate SQLite package is required.
 
 ## Run the Application
 
@@ -79,8 +90,11 @@ python3 -m pip install pytest pytest-cov
 python3 main.py
 ```
 
-The application creates the SQLite database automatically
-when it starts.
+The application initializes the SQLite database when it starts.
+
+Database initialization includes schema creation and migration version management.
+
+**Important:** If you already have an older database, make a backup before running the application because initialization may migrate its existing data.
 
 ## Run Tests
 
@@ -98,11 +112,32 @@ python3 -m pytest --cov=app --cov-report=term-missing
 
 ## Database
 
-Tasks are stored in a local SQLite database named
-`task_management.db`.
+The application uses SQLite for persistent storage.
 
-The database file is generated automatically and is not
-included in version control.
+The relational database consists of three main tables:
+
+- `users`: Stores user information.
+- `projects`: Stores projects associated with users.
+- `tasks`: Stores tasks associated with projects.
+
+### Relationships
+
+- One User can have multiple Projects.
+- One Project can have multiple Tasks.
+
+Foreign key constraints enforce referential integrity.
+
+Deleting a user cascades to their projects and associated tasks. Deleting a project cascades to its tasks.
+
+### Database Migrations
+
+The database uses SQLite's `PRAGMA user_version` to track its schema version.
+
+The initialization process checks the current version and applies the required migration when necessary.
+
+The initial migration also supports migrating an existing legacy tasks-only database into the relational schema.
+
+Database files and backups are excluded from version control.
 
 ## Logging
 
@@ -110,12 +145,11 @@ Application logs are stored in `app.log`.
 
 ## Current Limitations
 
-- User SQL and MongoDB repositories are placeholders and do
-  not currently implement real database persistence.
-- Welcome email notifications are logged but not actually sent.
-- Project storage is currently in memory.
+- Welcome email notifications are logged but are not actually sent.
+- The application currently provides a basic command-line demonstration through `main.py`.
+- Authentication and authorization have not yet been implemented.
+- No REST API or web interface is currently available.
 
 ## Project Status
 
-This project is being developed as part of a practical
-Software Engineering learning journey.
+This project is being developed as a practical Software Engineering learning project, with a focus on clean architecture, database engineering, maintainability, and testing.

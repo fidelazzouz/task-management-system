@@ -12,14 +12,14 @@ class Task:
         if not isinstance(title, str) or not title.strip():
             raise ValueError("Task title cannot be empty")
 
-        if not isinstance(description, str):
-            raise ValueError("Task description must be a string")
+        if description is not None and not isinstance(description, str):
+            raise ValueError("Task description must be a string or None")
 
         if not isinstance(priority, str) or priority not in self.ALLOWED_PRIORITIES:
             raise ValueError("Invalid task priority")
 
         if task_id is not None and (
-            not isinstance(task_id, int) or isinstance(task_id, bool) or task_id <= 0
+            isinstance(task_id, bool) or not isinstance(task_id, int) or task_id <= 0
         ):
             raise ValueError("Task ID must be a positive integer or None")
 
