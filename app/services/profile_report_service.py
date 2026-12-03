@@ -6,7 +6,7 @@ class ProfileReportGenerator:
     def __init__(self, project_repository):
 
         if project_repository is None:
-            raise ValueError("Project repository cannot be None")
+            raise ValueError("Repository cannot be None")
 
         self.project_repository = project_repository
 

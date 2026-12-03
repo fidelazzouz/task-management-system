@@ -23,6 +23,21 @@ def test_send_welcome_email(service, user, caplog):
     assert "Welcome email notification prepared for: fidel@example.com" in caplog.text
 
 
-def test_send_welcome_email_none_user(service):
-    with pytest.raises(ValueError, match="User cannot be None"):
-        service.send_welcome_email(None)
+@pytest.mark.parametrize("invalid_user", [None, "not a user", 123])
+def test_send_welcome_email_invalid_user(service, invalid_user):
+    with pytest.raises(
+        ValueError,
+        match="User must be a User instance",
+    ):
+        service.send_welcome_email(invalid_user)
+
+
+def test_send_welcome_email_invalid_email(service):
+    user = User("fidel", "fidel@example.com")
+    user.email = "   "
+
+    with pytest.raises(
+        ValueError,
+        match="User must have a valid email",
+    ):
+        service.send_welcome_email(user)

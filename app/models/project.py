@@ -19,13 +19,8 @@ class Project:
             ):
                 raise ValueError("Project ID must be a positive integer or None")
 
-        if user_id is not None:
-            if (
-                isinstance(user_id, bool)
-                or not isinstance(user_id, int)
-                or user_id <= 0
-            ):
-                raise ValueError("User ID must be a positive integer or None")
+        if isinstance(user_id, bool) or not isinstance(user_id, int) or user_id <= 0:
+            raise ValueError("User ID must be a positive integer")
 
         self.id = project_id
         self.user_id = user_id

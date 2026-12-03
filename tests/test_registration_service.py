@@ -21,15 +21,30 @@ def user():
 
 
 def test_register_user(service, repository, user):
+    repository.save.return_value = True
+
     result = service.register(user)
 
     assert result is True
     repository.save.assert_called_once_with(user)
 
 
-def test_register_none_user(service, repository):
-    with pytest.raises(ValueError, match="User cannot be None"):
-        service.register(None)
+def test_register_user_failure(service, repository, user):
+    repository.save.return_value = False
+
+    result = service.register(user)
+
+    assert result is False
+    repository.save.assert_called_once_with(user)
+
+
+@pytest.mark.parametrize("invalid_user", [None, "not a user", 123])
+def test_register_invalid_user(service, repository, invalid_user):
+    with pytest.raises(
+        ValueError,
+        match="User must be a User instance",
+    ):
+        service.register(invalid_user)
 
     repository.save.assert_not_called()
 

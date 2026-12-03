@@ -2,22 +2,41 @@ import pytest
 
 from app.models.user import User
 from app.models.project import Project
+from app.repositories import InMemoryProjectRepository
 from app.services.profile_report_service import ProfileReportGenerator
 
 
 @pytest.fixture
-def user():
-    user = User("fidel", "fidel@example.com")
-    user.add_project(Project("Task Management", "Testing project"))
-    return user
+def repository():
+    return InMemoryProjectRepository()
 
 
 @pytest.fixture
-def report_generator():
-    return ProfileReportGenerator()
+def user():
+    return User(
+        "fidel",
+        "fidel@example.com",
+        user_id=1,
+    )
 
 
-def test_generate_profile_report(report_generator, user):
+@pytest.fixture
+def report_generator(repository):
+    return ProfileReportGenerator(repository)
+
+
+@pytest.fixture
+def project(repository):
+    project = Project(
+        "Task Management",
+        "Testing project",
+        user_id=1,
+    )
+    repository.save(project)
+    return project
+
+
+def test_generate_profile_report(report_generator, user, project):
     report = report_generator.generate_profile_report(user)
 
     assert "User Profile Report" in report
@@ -26,40 +45,34 @@ def test_generate_profile_report(report_generator, user):
     assert "Projects: 1" in report
 
 
-def test_generate_report_without_projects(report_generator):
-    user = User("test", "test@example.com")
-
+def test_generate_report_without_projects(report_generator, user):
     report = report_generator.generate_profile_report(user)
 
     assert "Projects: 0" in report
 
 
-def test_generate_report_with_none_user(report_generator):
-    with pytest.raises(ValueError, match="User cannot be None"):
-        report_generator.generate_profile_report(None)
-
-
 @pytest.mark.parametrize(
     "invalid_user",
-    [
-        object(),
-        {"username": "fidel", "email": "fidel@example.com"},
-    ],
+    [None, object(), "not a user", 123],
 )
-def test_generate_report_with_invalid_user(report_generator, invalid_user):
-    with pytest.raises(ValueError, match="Invalid user object"):
+def test_generate_report_with_invalid_user(
+    report_generator,
+    invalid_user,
+):
+    with pytest.raises(
+        ValueError,
+        match="User must be a User instance",
+    ):
         report_generator.generate_profile_report(invalid_user)
 
 
-def test_generate_report_without_projects_attribute(report_generator):
-    user = type(
-        "InvalidUser",
-        (),
-        {
-            "username": "fidel",
-            "email": "fidel@example.com",
-        },
-    )()
+def test_generate_report_without_repository():
+    with pytest.raises(ValueError, match="Repository cannot be None"):
+        ProfileReportGenerator(None)
 
-    with pytest.raises(ValueError, match="User must have a projects attribute"):
+
+def test_generate_report_with_invalid_user_id(report_generator):
+    user = User("fidel", "fidel@example.com")
+
+    with pytest.raises(ValueError):
         report_generator.generate_profile_report(user)

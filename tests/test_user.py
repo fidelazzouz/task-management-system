@@ -45,7 +45,11 @@ def test_update_email_invalid(email, user):
 
 
 def test_add_project(user):
-    project = Project("Test Project", "Testing project")
+    project = Project(
+        "Test Project",
+        "Testing project",
+        user_id=1,
+    )
 
     user.add_project(project)
 
@@ -54,7 +58,11 @@ def test_add_project(user):
 
 
 def test_add_duplicate_project(user):
-    project = Project("Test Project", "Testing project")
+    project = Project(
+        "Test Project",
+        "Testing project",
+        user_id=1,
+    )
 
     user.add_project(project)
     user.add_project(project)
@@ -62,6 +70,10 @@ def test_add_duplicate_project(user):
     assert len(user.projects) == 1
 
 
-def test_add_none_project(user):
-    with pytest.raises(ValueError, match="Project cannot be None"):
-        user.add_project(None)
+@pytest.mark.parametrize("invalid_project", [None, "not a project", 123])
+def test_add_invalid_project(user, invalid_project):
+    with pytest.raises(
+        ValueError,
+        match="Project must be a Project instance",
+    ):
+        user.add_project(invalid_project)

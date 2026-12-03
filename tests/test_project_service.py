@@ -1,31 +1,34 @@
 import pytest
 
 from app.models.project import Project
-from app.models.task import Task
+from app.repositories import InMemoryProjectRepository
 from app.services.project_service import ProjectService
 
 
 @pytest.fixture
-def service():
-    return ProjectService()
+def repository():
+    return InMemoryProjectRepository()
+
+
+@pytest.fixture
+def service(repository):
+    return ProjectService(repository)
 
 
 @pytest.fixture
 def project():
-    return Project("Test Project", "Testing ProjectService")
-
-
-@pytest.fixture
-def task():
-    return Task("Learn Python", "Study Python", "high")
+    return Project(
+        name="Test Project",
+        description="Testing ProjectService",
+        user_id=1,
+    )
 
 
 def test_create_project(service, project):
     result = service.create_project(project)
 
     assert result is True
-    assert project in service.projects
-    assert len(service.projects) == 1
+    assert project.id is not None
 
 
 def test_create_duplicate_project(service, project):
@@ -34,49 +37,43 @@ def test_create_duplicate_project(service, project):
     result = service.create_project(project)
 
     assert result is False
-    assert len(service.projects) == 1
 
 
-def test_create_none_project(service):
-    with pytest.raises(ValueError, match="Project cannot be None"):
-        service.create_project(None)
+@pytest.mark.parametrize("invalid_project", [None, "not a project", 123])
+def test_create_invalid_project(service, invalid_project):
+    with pytest.raises(ValueError, match="Project must be a Project instance"):
+        service.create_project(invalid_project)
 
 
-def test_add_task_to_project(service, project, task):
+def test_get_project_by_id(service, project):
     service.create_project(project)
 
-    result = service.add_task_to_project(project, task)
+    result = service.get_project_by_id(project.id)
 
-    assert result is True
-    assert task in project.tasks
-
-
-def test_add_task_to_nonexistent_project(service, project, task):
-    with pytest.raises(ValueError, match="Project does not exist"):
-        service.add_task_to_project(project, task)
+    assert result is project
 
 
-def test_add_none_task_to_project(service, project):
+def test_get_project_by_id_not_found(service):
+    result = service.get_project_by_id(999)
+
+    assert result is None
+
+
+def test_get_projects_by_user_id(service, project):
     service.create_project(project)
 
-    with pytest.raises(ValueError, match="Task cannot be None"):
-        service.add_task_to_project(project, None)
+    result = service.get_projects_by_user_id(1)
+
+    assert project in result
 
 
-def test_delete_project(service, project):
+def test_get_all_projects(service, project):
     service.create_project(project)
 
-    result = service.delete_project(project)
+    result = service.get_all_projects()
 
-    assert result is True
-    assert project not in service.projects
-
-
-def test_delete_nonexistent_project(service, project):
-    result = service.delete_project(project)
-
-    assert result is False
-    assert project not in service.projects
+    assert len(result) == 1
+    assert project in result
 
 
 def test_get_all_projects_returns_copy(service, project):
@@ -85,18 +82,40 @@ def test_get_all_projects_returns_copy(service, project):
     projects = service.get_all_projects()
     projects.clear()
 
-    assert len(service.projects) == 1
+    assert len(service.get_all_projects()) == 1
 
 
-def test_delete_none_project(service):
-    with pytest.raises(ValueError, match="Project cannot be None"):
-        service.delete_project(None)
-
-
-def test_add_duplicate_task_to_project(service, project, task):
+def test_delete_project(service, project):
     service.create_project(project)
 
-    service.add_task_to_project(project, task)
-    service.add_task_to_project(project, task)
+    result = service.delete_project(project.id)
 
-    assert project.tasks.count(task) == 1
+    assert result is True
+    assert service.get_project_by_id(project.id) is None
+
+
+def test_delete_project_not_found(service):
+    result = service.delete_project(999)
+
+    assert result is False
+
+
+@pytest.mark.parametrize("invalid_id", [None, 0, -1, "1", True])
+def test_get_project_by_id_invalid_id(service, invalid_id):
+    with pytest.raises(ValueError, match="Project ID must be a positive integer"):
+        service.get_project_by_id(invalid_id)
+
+
+def test_get_projects_by_invalid_user_id(service):
+    with pytest.raises(ValueError, match="User ID must be a positive integer"):
+        service.get_projects_by_user_id(0)
+
+
+def test_delete_project_invalid_id(service):
+    with pytest.raises(ValueError, match="Project ID must be a positive integer"):
+        service.delete_project(0)
+
+
+def test_project_service_without_repository():
+    with pytest.raises(ValueError, match="Repository cannot be None"):
+        ProjectService(None)
